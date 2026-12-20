@@ -1,0 +1,62 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}مكتبة الشعراء الذكية{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d3ab"/><stop offset="1" stop-color="#8a5a37"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="19" fill="url(#lg)"/>
+      <path d="M12 28c6-1 11-6 15-15-1 8-5 14-12 17z" fill="#2a170d"/><path d="M12 28l8-8" stroke="#2a170d" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span>مكتبة الشعراء الذكية</span>
+  </a>
+  <nav class="main-nav" aria-label="التنقل الرئيسي">
+    <a class="{{ 'on' if nav == 'index' }}" href="{{ url_for('index') }}">الشعراء</a>
+    <a class="{{ 'on' if nav == 'books' }}" href="{{ url_for('books') }}">الكتب</a>
+    <a class="{{ 'on' if nav == 'recommend' }}" href="{{ url_for('recommend') }}">اقتراحات القراءة</a>
+    <a class="{{ 'on' if nav == 'listen' }}" href="{{ url_for('listen') }}">الاستماع</a>
+    <a class="{{ 'on' if nav == 'mood' }}" href="{{ url_for('mood') }}">مزاج القراءة</a>
+  </nav>
+  <div class="auth">
+    {% if user %}
+      <a class="chip" href="{{ url_for('account') }}">{{ user.display_name }}</a>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="ghost" type="submit">خروج</button></form>
+    {% else %}
+      <a class="ghost-link" href="{{ url_for('login') }}">تسجيل الدخول</a>
+      <a class="btn small" href="{{ url_for('register') }}">إنشاء حساب</a>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="alert {{ cat }}" role="status">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <p>الشروح من صياغتنا الخاصة. تُعرض نصوص الأبيات لشعراء الأزمنة القديمة فقط، أما أشعار المعاصرين فتُذكر عناوين قصائدهم ومعانيها دون نصوصها.</p>
+</footer>
+
+<nav class="tabbar" aria-label="التنقل السريع">
+  <a class="{{ 'on' if nav in ('index','poet') }}" href="{{ url_for('index') }}">{{ icon('home') }}<span>الرئيسية</span></a>
+  <a class="{{ 'on' if nav == 'books' }}" href="{{ url_for('books') }}">{{ icon('book') }}<span>الكتب</span></a>
+  <a class="{{ 'on' if nav == 'recommend' }}" href="{{ url_for('recommend') }}">{{ icon('star') }}<span>اقتراحات</span></a>
+  <a class="{{ 'on' if nav == 'listen' }}" href="{{ url_for('listen') }}">{{ icon('phones') }}<span>الاستماع</span></a>
+  <a class="{{ 'on' if nav == 'mood' }}" href="{{ url_for('mood') }}">{{ icon('drop') }}<span>المزاج</span></a>
+  <a class="{{ 'on' if nav in ('account','login','register') }}" href="{{ url_for('account') }}">{{ icon('user') }}<span>الحساب</span></a>
+</nav>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}اقتراحات القراءة | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<h1 class="page">اقتراحات القراءة</h1>
+<p class="lead">يُدخَل العمر والمستوى القرائي، فتُرتَّب الكتب المناسبة، مع بعض الكتب الأرقى مستوىً للتحدّي.</p>
+<form class="filters panel" method="get">
+  <label class="field"><span>العمر</span><input type="number" name="age" min="5" max="100" value="{{ age or '' }}" required></label>
+  <label class="field"><span>المستوى القرائي</span>
+    <select name="level" required><option value="" disabled {% if not level %}selected{% endif %}>اختيار المستوى</option>{% for l in levels %}<option {% if l == level %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label class="field"><span>النوع المفضّل</span>
+    <select name="genre"><option value="">الكل</option>{% for g in genres %}<option {% if g == genre %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+  <button type="submit">عرض الاقتراحات</button>
+</form>
+{% if not user %}<p class="meta">لحفظ العمر والمستوى تلقائياً: <a href="{{ url_for('register') }}">إنشاء حساب</a>.</p>{% endif %}
+
+{% if ready %}
+  {% if note %}<div class="alert ok">{{ note }}</div>{% endif %}
+  <p class="tip">{{ tip }}</p>
+  <h2 class="sec">الأنسب الآن ({{ level }})</h2>
+  <div class="shelf">{% for b in fit %}{% include "_book.html" %}{% else %}<p class="empty">لا توجد كتب في هذا المستوى بالمواصفات المحددة.</p>{% endfor %}</div>
+  {% if stretch %}
+  <h2 class="sec">للتحدّي</h2>
+  <div class="shelf">{% for b in stretch %}{% include "_book.html" %}{% endfor %}</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

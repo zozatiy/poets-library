@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}إنشاء حساب | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<section class="narrow">
+<h1 class="page">إنشاء حساب</h1>
+<p class="lead">حساب شخصي لحفظ رف القراءة والشعراء المفضّلين والعمر والمستوى.</p>
+<form class="form panel" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}">
+  <label class="field"><span>الاسم الظاهر</span><input name="display_name" value="{{ f.get('display_name','') }}" maxlength="40" required autocomplete="name"></label>
+  <label class="field"><span>اسم المستخدم</span><input name="username" value="{{ f.get('username','') }}" maxlength="24" required autocomplete="username" dir="ltr"></label>
+  <label class="field"><span>كلمة المرور</span><input type="password" name="password" minlength="6" required autocomplete="new-password"></label>
+  <label class="field"><span>تأكيد كلمة المرور</span><input type="password" name="confirm" minlength="6" required autocomplete="new-password"></label>
+  <div class="two">
+    <label class="field"><span>العمر (اختياري)</span><input type="number" name="age" min="5" max="100" value="{{ f.get('age','') }}"></label>
+    <label class="field"><span>المستوى القرائي (اختياري)</span><select name="level"><option value="">غير محدد</option>{% for l in levels %}<option {% if f.get('level') == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  </div>
+  <button type="submit">إنشاء الحساب</button>
+  <p class="meta">لديّ حساب بالفعل: <a href="{{ url_for('login') }}">تسجيل الدخول</a></p>
+</form>
+</section>
+{% endblock %}

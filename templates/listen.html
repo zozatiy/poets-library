@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}الاستماع | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<h1 class="page">الاستماع</h1>
+<p class="lead">قراءة صوتية لشروح القصائد وملخصات الكتب. يعتمد الصوت العربي على ما يوفره المتصفح أو الجهاز.</p>
+<div class="tabs" role="tablist">
+  <button type="button" class="tab on" data-tab="poems">شروح القصائد</button>
+  <button type="button" class="tab" data-tab="books">ملخصات الكتب</button>
+</div>
+
+<section class="tab-panel" id="tab-poems">
+  {% for p in poets %}{% for poem in p.poems %}
+  <div class="track" data-text="{{ poem.title }}، للشاعر {{ p.name }}. {{ poem.meaning }}">
+    <button class="play-btn" type="button" aria-label="تشغيل">▶</button>
+    <div><strong>{{ poem.title }}</strong><span class="meta">{{ p.name }}</span></div>
+  </div>
+  {% endfor %}{% endfor %}
+</section>
+<section class="tab-panel" id="tab-books" hidden>
+  {% for b in books %}
+  <div class="track" data-text="{{ b.title }}، لمؤلفه {{ b.author }}. {{ b.about }}">
+    <button class="play-btn" type="button" aria-label="تشغيل">▶</button>
+    <div><strong>{{ b.title }}</strong><span class="meta">{{ b.author }}</span></div>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="player" id="player">
+  <div class="pl-info"><strong id="pl-title">لم يبدأ التشغيل</strong><small id="pl-note"></small></div>
+  <div class="pl-ctrl">
+    <button type="button" id="pl-prev" aria-label="السابق">⏮</button>
+    <button type="button" id="pl-toggle" class="main" aria-label="تشغيل أو إيقاف">▶</button>
+    <button type="button" id="pl-next" aria-label="التالي">⏭</button>
+    <select id="rate" aria-label="السرعة"><option value="0.8">بطيء</option><option value="0.95" selected>عادي</option><option value="1.15">سريع</option></select>
+    <select id="voice" aria-label="الصوت"></select>
+  </div>
+</div>
+{% endblock %}

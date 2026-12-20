@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}حسابي | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<section class="poet-head">
+  <span class="mono big">{{ user.display_name[0] }}</span>
+  <div><h1>{{ user.display_name }}</h1><p class="meta">@{{ user.username }}</p></div>
+</section>
+
+<section class="panel">
+  <h2>هدف القراءة</h2>
+  <p>أُنهي {{ stats.done }} من {{ stats.goal }} كتاباً · قيد القراءة {{ stats.reading }} · في قائمة الانتظار {{ stats.want }}</p>
+  <div class="progress"><i style="width:{{ stats.pct }}%"></i></div>
+  {% if user.age and user.level %}<p class="meta"><a href="{{ url_for('recommend') }}">عرض الاقتراحات المناسبة لعمر {{ user.age }} ومستوى {{ user.level }}</a></p>
+  {% else %}<p class="meta">يُضاف العمر والمستوى أدناه للحصول على اقتراحات تلقائية.</p>{% endif %}
+</section>
+
+<details class="panel edit">
+  <summary>تعديل البيانات</summary>
+  <form class="form" method="post" action="{{ url_for('update_profile') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <label class="field"><span>الاسم الظاهر</span><input name="display_name" value="{{ user.display_name }}" maxlength="40" required></label>
+    <div class="two">
+      <label class="field"><span>العمر</span><input type="number" name="age" min="5" max="100" value="{{ user.age or '' }}"></label>
+      <label class="field"><span>هدف السنة (عدد الكتب)</span><input type="number" name="goal" min="1" max="365" value="{{ user.goal or 12 }}"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>المستوى القرائي</span><select name="level"><option value="">غير محدد</option>{% for l in levels %}<option {% if user.level == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label class="field"><span>النوع المفضّل</span><select name="genre"><option value="">غير محدد</option>{% for g in genres %}<option {% if user.genre == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+    </div>
+    <button type="submit">حفظ</button>
+  </form>
+</details>
+
+{% if favs %}
+<h2 class="sec">الشعراء المفضّلون</h2>
+<div class="grid">{% for p in favs %}<a class="card poet" href="{{ url_for('poet', slug=p.slug) }}"><span class="mono">{{ p.name[0] }}</span><h3>{{ p.name }}</h3><p class="meta">{{ p.era }}</p></a>{% endfor %}</div>
+{% endif %}
+
+{% for key, title in (('reading','أقرؤه الآن'),('want','أريد قراءته'),('done','أنهيته')) %}
+<h2 class="sec">{{ title }}</h2>
+<div class="shelf">{% for b in by[key] %}{% include "_book.html" %}{% else %}<p class="empty">الرف فارغ هنا. يمكن إضافة كتب من <a href="{{ url_for('books') }}">صفحة الكتب</a>.</p>{% endfor %}</div>
+{% endfor %}
+{% endblock %}

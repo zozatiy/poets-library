@@ -1,0 +1,21 @@
+<article class="book">
+  <div class="cover c{{ b.cid }}"><span>{{ b.title }}</span><small>{{ b.author }}</small></div>
+  <div class="info">
+    <h3>{{ b.title }}</h3>
+    <p class="meta">{{ b.author }} · {{ b.country }}</p>
+    <p class="about">{{ b.about }}</p>
+    <p class="tags"><span>{{ b.genre }}</span><span>{{ b.level }}</span><span>من {{ b.age }} سنة</span></p>
+    {% if user %}
+    <form class="status" method="post" action="{{ url_for('set_shelf', book_id=b.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <select name="status" aria-label="حالة القراءة" onchange="this.form.submit()">
+        {% if b.id not in shelf %}<option value="" selected disabled hidden>إضافة إلى الرف</option>{% endif %}
+        {% for k, v in STATUS.items() %}<option value="{{ k }}" {% if shelf.get(b.id) == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        {% if b.id in shelf %}<option value="remove">إزالة من الرف</option>{% endif %}
+      </select>
+      <noscript><button type="submit">حفظ</button></noscript>
+    </form>
+    {% else %}<a class="save-link" href="{{ url_for('login') }}">تسجيل الدخول لحفظ الكتاب</a>{% endif %}
+  </div>
+</article>

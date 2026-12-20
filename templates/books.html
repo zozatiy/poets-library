@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}الكتب | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<h1 class="page">كتب المؤلفين العرب</h1>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="عنوان كتاب أو اسم مؤلف" aria-label="بحث في الكتب">
+  <select name="genre" aria-label="النوع"><option value="">كل الأنواع</option>{% for g in genres %}<option {% if g == genre %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+  <select name="level" aria-label="المستوى"><option value="">كل المستويات</option>{% for l in levels %}<option {% if l == level %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button type="submit">تطبيق</button>
+</form>
+<p class="meta count">{{ books|length }} كتاباً</p>
+<div class="shelf">{% for b in books %}{% include "_book.html" %}{% else %}<p class="empty">لا توجد كتب بهذه المواصفات. يمكن تغيير المرشّحات.</p>{% endfor %}</div>
+{% endblock %}

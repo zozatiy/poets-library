@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<section class="hero">
+  <p class="label">بيت اليوم</p>
+  <p class="verse">{{ daily.verse[0] }}<br>{{ daily.verse[1] }}</p>
+  <p class="by">{{ daily.poet }}</p>
+  <form class="search" action="{{ url_for('index') }}" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="اسم شاعر أو قصيدة أو كتاب أو مؤلف" aria-label="بحث">
+    <button type="submit">بحث</button>
+  </form>
+</section>
+
+{% if stats %}
+<section class="mini panel">
+  <div><strong>أهلاً، {{ user.display_name }}</strong><span class="meta">أُنهي {{ stats.done }} من {{ stats.goal }} كتاباً هذا العام</span></div>
+  <div class="progress" aria-hidden="true"><i style="width:{{ stats.pct }}%"></i></div>
+</section>
+{% endif %}
+
+{% if not q %}
+<section class="tiles">
+  <a class="tile" href="{{ url_for('recommend') }}">{{ icon('star') }}<h3>اقتراحات القراءة</h3><p>إدخال العمر والمستوى للحصول على كتب مناسبة.</p></a>
+  <a class="tile" href="{{ url_for('listen') }}">{{ icon('phones') }}<h3>الاستماع</h3><p>شروح القصائد وملخصات الكتب بصوت مسموع.</p></a>
+  <a class="tile" href="{{ url_for('mood') }}">{{ icon('drop') }}<h3>مزاج القراءة</h3><p>اختيار الحالة المزاجية لاقتراح كتاب وبيت شعر مناسبين.</p></a>
+</section>
+{% endif %}
+
+<h2 class="sec">{% if q %}نتائج البحث عن «{{ q }}»{% else %}الشعراء{% endif %}</h2>
+<div class="grid">
+  {% for p in poets %}
+  <a class="card poet" href="{{ url_for('poet', slug=p.slug) }}">
+    <span class="mono">{{ p.name[0] }}</span>
+    <h3>{{ p.name }}</h3>
+    <p class="meta">{{ p.era }} · {{ p.country }}</p>
+    <p class="meta">{{ p.poems|length }} قصائد مشروحة</p>
+  </a>
+  {% endfor %}
+</div>
+{% if q and not poets and not found_books %}<p class="empty">لا توجد نتائج. يمكن تجربة اسم مثل «المتنبي» أو «السياب» أو «الوردي».</p>{% endif %}
+
+{% if found_books %}
+<h2 class="sec">كتب مطابقة</h2>
+<div class="shelf">{% for b in found_books %}{% include "_book.html" %}{% endfor %}</div>
+{% endif %}
+
+{% if not q %}
+<h2 class="sec">رف علي الوردي</h2>
+<p class="lead">عالم الاجتماع العراقي الذي درس المجتمع العراقي وسلوك الإنسان بأسلوب سهل وجريء.</p>
+<div class="shelf">{% for b in wardi %}{% include "_book.html" %}{% endfor %}</div>
+<p class="more"><a href="{{ url_for('books', q='علي الوردي') }}">جميع كتب علي الوردي</a></p>
+
+<h2 class="sec">كتب للمبتدئين</h2>
+<div class="shelf">{% for b in beginner %}{% include "_book.html" %}{% endfor %}</div>
+<p class="more"><a href="{{ url_for('books') }}">استعراض كل الكتب</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<section class="narrow">
+<h1 class="page">تسجيل الدخول</h1>
+<form class="form panel" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}">
+  <label class="field"><span>اسم المستخدم</span><input name="username" required autocomplete="username" dir="ltr"></label>
+  <label class="field"><span>كلمة المرور</span><input type="password" name="password" required autocomplete="current-password"></label>
+  <button type="submit">دخول</button>
+  <p class="meta">لا يوجد حساب بعد: <a href="{{ url_for('register') }}">إنشاء حساب</a></p>
+</form>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">العودة إلى الشعراء</a>
+<section class="poet-head">
+  <span class="mono big">{{ p.name[0] }}</span>
+  <div>
+    <h1>{{ p.name }}</h1>
+    <p class="meta">{{ p.years }} · {{ p.era }} · {{ p.country }}</p>
+    {% if user %}
+    <form method="post" action="{{ url_for('toggle_fav', slug=p.slug) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="ghost" type="submit">{{ 'إزالة من المفضلة' if fav else 'إضافة إلى المفضلة' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel"><h2>نبذة</h2><p class="bio">{{ p.bio }}</p></section>
+
+<h2 class="sec">أشهر القصائد</h2>
+{% for poem in p.poems %}
+<details class="poem" {% if loop.first %}open{% endif %}>
+  <summary>{{ poem.title }}</summary>
+  {% if poem.verse %}<blockquote>{{ poem.verse.split(' ... ')[0] }}<br>{{ poem.verse.split(' ... ')[1] }}</blockquote>{% endif %}
+  <p class="explain">{{ poem.meaning }}</p>
+  <button class="listen" type="button" data-text="{{ poem.title }}. {{ poem.meaning }}">الاستماع إلى الشرح</button>
+</details>
+{% endfor %}
+
+{% if books %}
+<h2 class="sec">كتب ذات صلة</h2>
+<div class="shelf">{% for b in books %}{% include "_book.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

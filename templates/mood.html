@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}مزاج القراءة | مكتبة الشعراء الذكية{% endblock %}
+{% block content %}
+<h1 class="page">مزاج القراءة</h1>
+<p class="lead">اختيار الحالة المزاجية الآن يقترح بيت شعر وكتباً تناسبها.</p>
+<div class="moods">
+  {% for name, d in moods.items() %}
+  <a class="mood {{ 'on' if name == m }}" href="{{ url_for('mood', m=name) }}"><strong>{{ name }}</strong><small>{{ d.hint }}</small></a>
+  {% endfor %}
+</div>
+{% if m %}
+<section class="mood-verse">
+  <p class="verse sm">{{ moods[m].verse[0] }}<br>{{ moods[m].verse[1] }}</p>
+  <p class="by">{{ moods[m].poet }}</p>
+</section>
+<h2 class="sec">كتب تناسب حالة «{{ m }}»</h2>
+<div class="shelf">{% for b in picks %}{% include "_book.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}
